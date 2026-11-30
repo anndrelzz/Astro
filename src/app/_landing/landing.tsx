@@ -20,10 +20,10 @@ import { Manrope } from "next/font/google";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { FundoOndas } from "@/front/componentes/fundo-ondas";
+import { EntrarNaEstetica } from "@/front/landing/entrar-na-estetica";
 import { ThemeColor } from "@/front/componentes/theme-color";
 import { Heroi } from "./heroi";
 import { Plano } from "./plano";
-import { Vitrine } from "./vitrine";
 import { PorDentro } from "./por-dentro";
 import { ConfigAnimacao, Revelar } from "./revelar";
 
@@ -33,7 +33,7 @@ import { ConfigAnimacao, Revelar } from "./revelar";
 //
 // Este arquivo e componente de servidor e guarda as secoes sem interacao.
 // O que se mexe ou responde a clique fica em arquivos "use client":
-// heroi.tsx (topo), vitrine.tsx (fluxo do cliente), por-dentro.tsx (abas), plano.tsx (preco) e
+// heroi.tsx (topo), por-dentro.tsx (abas), plano.tsx (preco) e
 // revelar.tsx (secoes surgindo ao rolar).
 //
 // So promete o que o Astro faz. Os numeros da secao de comparacao vem da
@@ -57,7 +57,7 @@ export function Landing() {
       >
         <FundoOndas rapido />
         <Heroi />
-        <ComoFunciona />
+        <Frase />
         <Comparativo />
         {/* Sem titulo visivel: o espaco vai todo para a janela do painel. O
             titulo fica so para leitor de tela (e o menu "Por dentro" leva aqui). */}
@@ -130,6 +130,68 @@ function Secao({
 }
 
 // ---------- secoes ----------
+
+// Frase de abertura, logo abaixo do video do topo (heroi.tsx): titulo
+// principal da pagina (h1), frase e os dois botoes a esquerda; o video de
+// novo a direita, agora com controles, para quem rolou antes de ver ate o fim.
+// No celular a frase vem em cima e o video embaixo.
+function Frase() {
+  return (
+    <section
+      id="inicio"
+      aria-labelledby="titulo"
+      className="landing-tela grid items-center pt-22 pb-12"
+    >
+      {/* Mais larga que o landing-wrap (72rem) das outras secoes: o video
+          ganha espaco e a frase encosta mais na esquerda. */}
+      <div className="mx-auto w-full max-w-[96rem] px-4 sm:px-8 lg:px-12">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-14">
+          <Revelar className="grid justify-items-center gap-6 text-center lg:justify-items-start lg:text-left">
+            <h1
+              id="titulo"
+              className="max-w-[40rem] text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.07] font-extrabold tracking-tight text-balance"
+            >
+              A agenda da sua estética{" "}
+              <span className="text-landing-glow">no ar</span>, com o cliente
+              marcando sozinho.
+            </h1>
+            <p className="max-w-[34rem] text-lg text-[#e4e4e7]">
+              <mark className="bg-transparent bg-[linear-gradient(transparent_60%,rgba(37,99,235,0.6)_60%)] px-0.5 font-bold text-landing-ink">
+                Preço certo, horário livre e PIX
+              </mark>{" "}
+              no mesmo lugar, com o logo e a cor da sua estética.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-2 lg:justify-start">
+              <a href="#preco" className="landing-btn landing-btn-primary">
+                Começar agora
+              </a>
+              <EntrarNaEstetica className="landing-btn landing-btn-ghost">
+                Já tenho cadastro
+              </EntrarNaEstetica>
+            </div>
+          </Revelar>
+          <Revelar className="overflow-hidden rounded-3xl border border-landing-line bg-black shadow-[0_30px_80px_-20px_rgba(37,99,235,0.45)]">
+            {/* Mudo e em repeticao para tocar sozinho; os controles deixam
+                ligar o som e voltar o video. */}
+            <video
+              className="block aspect-video w-full"
+              src="/landing/astro-video.mp4"
+              poster="/landing/astro-video-capa.webp"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+              preload="metadata"
+            >
+              Seu navegador não reproduz vídeos.
+            </video>
+          </Revelar>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const SEM_ASTRO = [
   "Cliente espera você responder para saber se tem horário",
@@ -278,40 +340,6 @@ function PrecoPorCarro() {
               className="block h-full w-auto"
             />
           </div>
-        </Revelar>
-      </div>
-    </section>
-  );
-}
-
-// O fluxo do cliente com os prints do celular. O titulo vai para dentro da
-// vitrine (coluna do texto), para o celular usar a altura inteira da tela.
-function ComoFunciona() {
-  return (
-    <section
-      id="agendar"
-      aria-labelledby="t-agendar"
-      className="landing-tela pt-24 pb-8"
-    >
-      <div className="landing-wrap">
-        <Revelar>
-          <Vitrine
-            cabecalho={
-              <div className="grid gap-3">
-                <h2
-                  id="t-agendar"
-                  className="text-[clamp(1.8rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight text-balance"
-                >
-                  Você manda o link. O cliente faz o resto.
-                </h2>
-                <p className="text-landing-muted lg:text-lg">
-                  Do clique no link ao carro na sua porta, sem nenhuma mensagem
-                  trocada. A confirmação e os lembretes chegam por e-mail e
-                  Telegram.
-                </p>
-              </div>
-            }
-          />
         </Revelar>
       </div>
     </section>
@@ -609,7 +637,6 @@ const NAVEGACAO = [
 ];
 
 const PRODUTO = [
-  { href: "#agendar", rotulo: "Como o cliente agenda" },
   { href: "#preco", rotulo: "Começar agora" },
 ];
 

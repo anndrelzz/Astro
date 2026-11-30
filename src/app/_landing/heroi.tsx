@@ -1,32 +1,22 @@
 "use client";
 
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { EntrarNaEstetica } from "@/front/landing/entrar-na-estetica";
 
-// Topo da landing: imagem do ceu ao fundo, orbitas por cima, menu; texto a
-// esquerda e um leque com tres telas reais do cliente a direita; no pe, a
-// faixa azul com as palavras do que o Astro faz. Titulo,
-// frase e os dois botoes ("Comecar agora" e "Ja tenho cadastro", que abre a
-// busca da estetica, igual ao "Entrar" do menu). Ocupa exatamente uma tela (min-h-svh): o fluxo do
-// cliente com o celular fica na secao seguinte, para nada aparecer cortado
-// no pe da primeira tela.
+// Topo da landing: o video de apresentacao (45 s) ocupa a tela inteira, com o
+// menu por cima e, no pe, a faixa azul com as palavras do que o Astro faz. A
+// frase e os botoes ficam na secao seguinte (Frase, em landing.tsx).
 //
-// Duas animacoes aqui:
-// - Entrada: titulo, frase e botoes aparecem um depois do outro. E animacao
-//   CSS (classe landing-subir em globals.css), nao
-//   framer-motion: assim roda assim que o HTML chega, sem esperar o JavaScript
-//   carregar — com framer, o titulo ficaria invisivel ate a pagina hidratar,
-//   o que no 4G pode levar segundos.
-// - Profundidade: ao rolar, a foto desce mais devagar que o texto, como se o
-//   ceu estivesse longe (parallax).
+// O video toca sozinho, sem som e em repeticao: navegador so deixa video
+// tocar sozinho se estiver mudo. O botao no canto liga e desliga o som. Quem
+// pede menos movimento ve a capa parada e da o play pelo mesmo botao.
+//
+// No celular em pe, um video largo cortado para cobrir a tela perderia as
+// laterais (onde ficam os textos do video). Ali ele aparece inteiro, na
+// proporcao dele, logo abaixo do menu; a partir do tablet cobre a tela.
 //
 // O menu e fixo no topo da tela: acompanha a rolagem. Depois de rolar um
 // pouco, ganha fundo mais escuro e sombra, para nao se perder sobre o
@@ -41,51 +31,64 @@ const LINKS = [
 ];
 
 export function Heroi() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  // A foto anda 30% da propria altura enquanto o topo inteiro sai da tela.
-  // O MotionConfig nao desliga movimento ligado a rolagem, entao quem pede
-  // menos movimento fica com a foto parada aqui.
+  const video = useRef<HTMLVideoElement>(null);
   const movimentoReduzido = useReducedMotion();
-  const yFoto = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ["0%", movimentoReduzido ? "0%" : "30%"],
-  );
+  const [mudo, setMudo] = useState(true);
 
   const { scrollY } = useScroll();
   const [rolou, setRolou] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setRolou(y > 24));
 
+  function alternarSom() {
+    const v = video.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMudo(v.muted);
+    if (v.paused) void v.play();
+  }
+
   return (
     <section
-      ref={ref}
       id="topo"
-      aria-labelledby="titulo"
-      className="landing-tela relative flex min-h-svh flex-col overflow-hidden pt-24"
+      aria-label="Vídeo de apresentação do Astro"
+      className="relative flex flex-col overflow-hidden bg-black pt-20 md:min-h-svh md:pt-0"
     >
-      {/* Foto: cobre a tela inteira da abertura. */}
-      <motion.div aria-hidden style={{ y: yFoto }} className="absolute inset-0">
-        <Image
-          src="/landing/ceu-pb.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-top"
+      <div className="relative aspect-video w-full md:absolute md:inset-0 md:aspect-auto">
+        <video
+          ref={video}
+          className="absolute inset-0 h-full w-full object-cover"
+          src="/landing/astro-video.mp4"
+          poster="/landing/astro-video-capa.webp"
+          autoPlay={!movimentoReduzido}
+          muted
+          loop
+          playsInline
+          preload="auto"
+        >
+          Seu navegador não reproduz vídeos.
+        </video>
+        {/* Veu: escurece o alto (menu legivel) e funde o pe com a faixa azul. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.55)_0%,rgba(9,9,11,0)_22%,rgba(9,9,11,0)_80%,rgba(9,9,11,0.7)_100%)]"
         />
-        {/* Veu escuro: segura a leitura do titulo e funde a foto com o fundo. */}
-        <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_32%,rgba(9,9,11,0.55),rgba(9,9,11,0)_70%),linear-gradient(180deg,rgba(9,9,11,0.25)_0%,rgba(9,9,11,0)_35%,rgba(9,9,11,0.6)_70%,#09090b_100%)]" />
-      </motion.div>
-
-      <Orbitas />
+        <button
+          type="button"
+          onClick={alternarSom}
+          aria-label={mudo ? "Ativar o som do vídeo" : "Desativar o som do vídeo"}
+          className="absolute right-3 bottom-3 z-20 flex md:right-8 md:bottom-[5.5rem] items-center gap-2 rounded-full border border-white/20 bg-black/55 p-2.5 text-sm font-semibold sm:px-4 sm:py-2 text-white backdrop-blur-md transition hover:bg-black/75"
+        >
+          {mudo ? (
+            <VolumeX aria-hidden className="size-4" />
+          ) : (
+            <Volume2 aria-hidden className="size-4" />
+          )}
+          <span className="max-sm:hidden">{mudo ? "Ativar som" : "Som ligado"}</span>
+        </button>
+      </div>
 
       {/* fixed: fica no topo da tela enquanto a pagina rola. A margem de cima
-          soma a area segura do celular (notch). O espaco que o menu ocupava
-          no fluxo vira o pt-18 da secao. */}
+          soma a area segura do celular (notch). */}
       <header className="fixed inset-x-0 top-0 z-50 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="landing-wrap">
           <div
@@ -135,100 +138,10 @@ export function Heroi() {
         </div>
       </header>
 
-      <div className="landing-wrap relative z-10 flex flex-1 items-center py-6">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-6">
-          <div className="grid justify-items-center gap-6 text-center lg:justify-items-start lg:text-left">
-            <h1
-              id="titulo"
-              className="landing-subir [animation-delay:100ms] max-w-[40rem] text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.07] font-extrabold tracking-tight text-balance [text-shadow:0_2px_30px_rgba(9,9,11,0.8)]"
-            >
-              A agenda da sua estética{" "}
-              <span className="text-landing-glow">no ar</span>, com o cliente
-              marcando sozinho.
-            </h1>
-            <p className="landing-subir [animation-delay:250ms] max-w-[34rem] text-lg text-[#e4e4e7] [text-shadow:0_1px_16px_rgba(9,9,11,0.9)]">
-              <mark className="bg-transparent bg-[linear-gradient(transparent_60%,rgba(37,99,235,0.6)_60%)] px-0.5 font-bold text-landing-ink">
-                Preço certo, horário livre e PIX
-              </mark>{" "}
-              no mesmo lugar, com o logo e a cor da sua estética.
-            </p>
-            <div className="landing-subir [animation-delay:400ms] flex flex-wrap justify-center gap-3 pt-2 lg:justify-start">
-              <a href="#preco" className="landing-btn landing-btn-primary">
-                Começar agora
-              </a>
-              <EntrarNaEstetica className="landing-btn landing-btn-ghost">
-                Já tenho cadastro
-              </EntrarNaEstetica>
-            </div>
-          </div>
-
-          <div className="landing-subir [animation-delay:550ms] [animation-duration:0.9s]">
-            <LequeDeCelulares />
-          </div>
-        </div>
-      </div>
-
+      {/* Empurra a faixa para o pe da tela quando o video cobre a tela. */}
+      <div className="hidden flex-1 md:block" />
       <FaixaDePalavras />
     </section>
-  );
-}
-
-// Tres telas reais do cliente em leque: a do meio de frente, as dos lados
-// menores e inclinadas por tras, sobre um semicirculo de luz azul. A altura
-// vem da tela (svh), para o leque caber na abertura junto com a faixa.
-const LEQUE = [
-  {
-    img: "2-horario",
-    alt: "Tela do cliente escolhendo dia e horário",
-    lado: -1,
-  },
-  {
-    img: "1-servico",
-    alt: "Tela inicial do cliente, com os serviços e o preço para o carro dele",
-    lado: 0,
-  },
-  {
-    img: "5-pix",
-    alt: "Tela do cliente pagando com PIX copia e cola",
-    lado: 1,
-  },
-] as const;
-
-function LequeDeCelulares() {
-  return (
-    <div className="relative mx-auto grid h-[min(36svh,20rem)] w-full max-w-[34rem] place-items-center lg:h-[min(60svh,32rem)]">
-      {/* semicirculo de luz atras dos celulares */}
-      <div
-        aria-hidden
-        className="absolute bottom-0 left-1/2 aspect-[2/1] w-[92%] -translate-x-1/2 rounded-t-full bg-[radial-gradient(100%_100%_at_50%_100%,rgba(37,99,235,0.85),rgba(37,99,235,0.25)_60%,transparent_75%)]"
-      />
-      {LEQUE.map((c) => (
-        <div
-          key={c.img}
-          className={`absolute bottom-[4%] aspect-[600/1298] overflow-hidden rounded-[1.6rem] border-4 border-[#27272a] bg-black shadow-[0_30px_70px_-20px_rgba(0,0,0,0.95)] ${
-            c.lado === 0 ? "z-10 h-full" : "h-[82%] brightness-75"
-          }`}
-          style={
-            c.lado === 0
-              ? undefined
-              : {
-                  transform: `translateX(${c.lado * 62}%) rotate(${c.lado * 9}deg)`,
-                  transformOrigin: "bottom center",
-                }
-          }
-        >
-          <Image
-            src={`/landing/fluxo/${c.img}.webp`}
-            alt={c.alt}
-            width={600}
-            height={1298}
-            sizes="16rem"
-            priority={c.lado === 0}
-            className="block h-full w-auto"
-          />
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -264,54 +177,5 @@ function FaixaDePalavras() {
         ))}
       </ul>
     </div>
-  );
-}
-
-// Linhas de orbita sobre a foto, com tres pontinhos girando devagar. A
-// rotacao e CSS (animate-spin com duracao longa); motion-reduce:animate-none
-// para quem pede menos movimento.
-function Orbitas() {
-  const girar = "origin-[600px_600px] motion-reduce:animate-none";
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 1200 1200"
-      className="pointer-events-none absolute top-[-14rem] left-1/2 w-[52rem] max-w-none -translate-x-1/2 md:top-[-22rem] md:w-[78rem]"
-    >
-      <circle
-        cx="600"
-        cy="600"
-        r="560"
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity=".10"
-      />
-      <circle
-        cx="600"
-        cy="600"
-        r="470"
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity=".14"
-      />
-      <circle
-        cx="600"
-        cy="600"
-        r="380"
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity=".18"
-        strokeDasharray="3 10"
-      />
-      <g className={`${girar} animate-[spin_70s_linear_infinite]`}>
-        <circle cx="1160" cy="600" r="6" fill="#fafafa" />
-      </g>
-      <g className={`${girar} animate-[spin_110s_linear_infinite_reverse]`}>
-        <circle cx="600" cy="130" r="4.5" fill="#60a5fa" />
-      </g>
-      <g className={`${girar} animate-[spin_50s_linear_infinite]`}>
-        <circle cx="220" cy="600" r="3.5" fill="#60a5fa" />
-      </g>
-    </svg>
   );
 }
