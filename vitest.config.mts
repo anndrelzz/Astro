@@ -60,6 +60,9 @@ export default defineConfig(({ mode }) => ({
         "src/app/api/**/*.ts",
         "src/proxy.ts",
         "src/front/**/*.tsx",
+        // Secoes da landing (o topo com o video, a frase, o "Por dentro").
+        // O SonarQube ja mede esta pasta: sem ela aqui, ele via 0%.
+        "src/app/_landing/**/*.tsx",
       ],
       exclude: ["src/front/cliente/cliente-shell.tsx"],
       // Metas do Playbook (requisito de aprovacao): 75% das linhas do backend e
