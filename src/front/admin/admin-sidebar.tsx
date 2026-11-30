@@ -123,7 +123,9 @@ export function AdminSidebar({
       </div>
 
       {/* Estetica: logo, nome, aberto/fechado e site publico */}
-      <div className="borda-viva mx-4 mt-5 grid gap-3 rounded-2xl bg-white/10 p-3">
+      {/* grid-cols-1: sem ele a coluna da grade cresce ate caber o endereco
+          inteiro, passa da borda do cartao e o truncate nao corta nada. */}
+      <div className="borda-viva mx-4 mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-white/10 p-3">
         <div className="flex items-center gap-3">
           {tenantLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
