@@ -21,9 +21,9 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { FundoOndas } from "@/front/componentes/fundo-ondas";
 import { ThemeColor } from "@/front/componentes/theme-color";
+import { Frase } from "./frase";
 import { Heroi } from "./heroi";
 import { Plano } from "./plano";
-import { Vitrine } from "./vitrine";
 import { PorDentro } from "./por-dentro";
 import { ConfigAnimacao, Revelar } from "./revelar";
 
@@ -33,7 +33,7 @@ import { ConfigAnimacao, Revelar } from "./revelar";
 //
 // Este arquivo e componente de servidor e guarda as secoes sem interacao.
 // O que se mexe ou responde a clique fica em arquivos "use client":
-// heroi.tsx (topo), vitrine.tsx (fluxo do cliente), por-dentro.tsx (abas), plano.tsx (preco) e
+// heroi.tsx (topo), por-dentro.tsx (abas), plano.tsx (preco) e
 // revelar.tsx (secoes surgindo ao rolar).
 //
 // So promete o que o Astro faz. Os numeros da secao de comparacao vem da
@@ -57,7 +57,7 @@ export function Landing() {
       >
         <FundoOndas rapido />
         <Heroi />
-        <ComoFunciona />
+        <Frase />
         <Comparativo />
         {/* Sem titulo visivel: o espaco vai todo para a janela do painel. O
             titulo fica so para leitor de tela (e o menu "Por dentro" leva aqui). */}
@@ -278,40 +278,6 @@ function PrecoPorCarro() {
               className="block h-full w-auto"
             />
           </div>
-        </Revelar>
-      </div>
-    </section>
-  );
-}
-
-// O fluxo do cliente com os prints do celular. O titulo vai para dentro da
-// vitrine (coluna do texto), para o celular usar a altura inteira da tela.
-function ComoFunciona() {
-  return (
-    <section
-      id="agendar"
-      aria-labelledby="t-agendar"
-      className="landing-tela pt-24 pb-8"
-    >
-      <div className="landing-wrap">
-        <Revelar>
-          <Vitrine
-            cabecalho={
-              <div className="grid gap-3">
-                <h2
-                  id="t-agendar"
-                  className="text-[clamp(1.8rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight text-balance"
-                >
-                  Você manda o link. O cliente faz o resto.
-                </h2>
-                <p className="text-landing-muted lg:text-lg">
-                  Do clique no link ao carro na sua porta, sem nenhuma mensagem
-                  trocada. A confirmação e os lembretes chegam por e-mail e
-                  Telegram.
-                </p>
-              </div>
-            }
-          />
         </Revelar>
       </div>
     </section>
@@ -609,7 +575,6 @@ const NAVEGACAO = [
 ];
 
 const PRODUTO = [
-  { href: "#agendar", rotulo: "Como o cliente agenda" },
   { href: "#preco", rotulo: "Começar agora" },
 ];
 
