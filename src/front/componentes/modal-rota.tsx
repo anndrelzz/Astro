@@ -12,6 +12,14 @@ import {
 } from "framer-motion";
 import { X } from "lucide-react";
 
+// Quanto o fundo aparece conforme a posicao da gaveta: 1 com ela aberta, 0 com
+// ela escondida. Na abertura o framer-motion da a posicao em porcentagem
+// ("100%" ate "0%"); ao arrastar e ao fechar, em pixels.
+export function opacidadeDoFundo(y: number | string) {
+  const parte = typeof y === "string" && y.endsWith("%") ? parseFloat(y) / 100 : Number(y) / 400;
+  return Math.min(1, Math.max(0, 1 - parte));
+}
+
 // Casulo dos modais que sao rota interceptada. Ele so desenha o fundo
 // embacado e o cartao; o conteudo vem de fora.
 //
@@ -34,9 +42,12 @@ export function ModalRota({
   // tem enjoo/vestibular: sem isso a transicao de deslocamento rodava igual.
   const movimentoReduzido = useReducedMotion();
 
-  // Deslocamento vertical da gaveta. O fundo clareia conforme ela desce.
-  const y = useMotionValue(0);
-  const opacidadeFundo = useTransform(y, [0, 400], [1, 0]);
+  // Deslocamento vertical da gaveta. O fundo escurece conforme ela sobe e
+  // clareia conforme ela desce. So a posicao manda na opacidade: com um
+  // initial/animate proprio no fundo, os dois disputavam o mesmo valor e ele
+  // terminava transparente. Comeca ja escondida, para o fundo nao piscar.
+  const y = useMotionValue<number | string>(movimentoReduzido ? 0 : "100%");
+  const opacidadeFundo = useTransform(y, opacidadeDoFundo);
   const arrasto = useDragControls();
   const gaveta = useRef<HTMLDivElement>(null);
   const fechando = useRef(false);
@@ -84,9 +95,6 @@ export function ModalRota({
         onClick={fechar}
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         style={{ opacity: opacidadeFundo }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: movimentoReduzido ? 0 : 0.25 }}
       />
 
       <motion.div
