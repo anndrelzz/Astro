@@ -340,9 +340,12 @@ body {
 }
 
 /* Preenchimento automatico do navegador (senha e e-mail salvos). O Chrome
-   pinta o campo de azul-claro com texto preto por conta propria, o que fura o
-   tema escuro. A transicao gigante adia esse fundo para nunca chegar, e o
-   campo continua com o fundo do proprio componente; o texto volta a branco. */
+   pinta o campo de azul-claro com `!important`, o que fura o tema escuro. O
+   truque antigo (uma transicao gigante para o azul nunca chegar) deixou de
+   funcionar nas versoes novas do Chrome. Aqui o fundo do campo passa a ser
+   desenhado so por tras das letras (`background-clip: text`), e as letras
+   cobrem esse fundo com a propria cor: o azul some e aparece o que esta atras
+   do campo. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -350,5 +353,15 @@ textarea:-webkit-autofill,
 select:-webkit-autofill {
   -webkit-text-fill-color: #fff;
   caret-color: #fff;
-  transition: background-color 9999s ease-out 0s;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Campos de fundo claro (perfil e cadastro de veiculo do cliente): a letra
+   continua escura, senao o texto preenchido some no branco. */
+input.text-zinc-900:-webkit-autofill,
+input.text-zinc-900:-webkit-autofill:hover,
+input.text-zinc-900:-webkit-autofill:focus {
+  -webkit-text-fill-color: #18181b;
+  caret-color: #18181b;
 }
